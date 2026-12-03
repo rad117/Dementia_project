@@ -117,7 +117,7 @@ export default function Processing() {
 
                 <button
                     className="memora-retry"
-                    onClick={() => window.location.reload()}
+                    onClick={() => navigate("/patient/task", { replace: true })}
                 >
                     Try again
                 </button>

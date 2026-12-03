@@ -322,15 +322,10 @@ export async function clearMonitoringDemo() {
   return { deleted };
 }
 
-// ---- Live camera (the mock has no analysis pipeline) ----------------------
-export async function submitMonitoringFrame() {
+// ---- Live camera (the mock has no rules engine, so no alerts) -------------
+export async function submitMonitoringObservation() {
   await delay(DELAY_MS.short);
-  return { status: "unavailable", missing: ["backend"] };
-}
-
-export async function getLastObservation() {
-  await delay(DELAY_MS.short);
-  return {};
+  return [];
 }
 
 // ---- Family alert contacts (mirrors backend /monitoring/contacts) ---------
@@ -381,8 +376,7 @@ export const mockApi = {
   getMonitoringScenarios,
   runMonitoringDemo,
   clearMonitoringDemo,
-  submitMonitoringFrame,
-  getLastObservation,
+  submitMonitoringObservation,
   getGuardianContacts,
   addGuardianContact,
   deleteGuardianContact,

@@ -89,6 +89,17 @@ def preload(model_dir: Path = DEFAULT_MODEL_DIR) -> None:
         _get_whisper_model(os.environ.get("WHISPER_MODEL", DEFAULT_WHISPER_MODEL))
 
 
+# The app sends display names ("English"); Whisper speaks ISO codes ("en").
+_LANGUAGE_CODES = {
+    "english": "en", "hindi": "hi", "marathi": "mr", "tamil": "ta",
+    "bengali": "bn", "telugu": "te", "urdu": "ur", "kannada": "kn",
+}
+
+
+def _language_code(language: str) -> str:
+    return _LANGUAGE_CODES.get(language.lower(), language.lower())
+
+
 def _quality_signals(asr_result: dict, speech_features: dict, requested_language: str) -> dict:
     asr_confidence = 1.0 - asr_result["no_speech_prob"]
     good = asr_confidence > _GOOD_ASR_CONFIDENCE
@@ -137,6 +148,7 @@ def predict(
     (propagated/wrapped) -- callers should map that to an HTTP 422.
     """
     pipeline, feature_names, metadata = _load_model(model_dir)
+    language = _language_code(language)
 
     speech_features = extract_features(audio)
     combined_features = dict(speech_features)

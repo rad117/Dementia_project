@@ -13,22 +13,12 @@ import Button from "../../components/common/Button.jsx";
 import EmptyState from "../../components/common/EmptyState.jsx";
 import ErrorState from "../../components/common/ErrorState.jsx";
 import Skeleton from "../../components/common/Skeleton.jsx";
-import Status from "../../components/common/Status.jsx";
 import SafetyAlertList from "../../components/clinical/SafetyAlertList.jsx";
 import LiveCamera from "../../components/clinical/LiveCamera.jsx";
 import clinicalStyles from "../../components/clinical/clinical.module.css";
 import styles from "./SafetyMonitor.module.css";
 
 const POLL_MS = 5000;
-
-function cameraSummary(live) {
-  if (!live) return { tone: "unknown", label: "Unknown" };
-  if (!live.available) return { tone: "neutral", label: "Camera analysis off on this server" };
-  if (live.observer === "failed") return { tone: "attention", label: "Vision model failed to load" };
-  if (live.observer === "ready") return { tone: "positive", label: live.vlm ? "Ready (pose + vision model)" : "Ready (pose detection)" };
-  if (live.observer === "loading") return { tone: "neutral", label: "Loading vision model" };
-  return { tone: "neutral", label: "Idle — waiting for camera frames" };
-}
 
 export default function ClinicalSafetyMonitor() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -99,8 +89,6 @@ export default function ClinicalSafetyMonitor() {
     }
   }
 
-  const live = status?.live_camera;
-  const camera = cameraSummary(live);
   const state = status?.state;
 
   return (
@@ -219,26 +207,14 @@ export default function ClinicalSafetyMonitor() {
                   Live camera
                 </h2>
                 <p className={clinicalStyles.panelSubtitle}>
-                  {live && !live.available
-                    ? `Live camera analysis needs extra packages on the server (${live.missing.join(", ")}). This deployment runs the care rules and alerting; the simulator above feeds them the same observations a camera would.`
-                    : "Uses this device's camera. Frames are analysed in short clips (pose first, vision model only when needed) and checked against the care rules for the patient selected above."}
+                  Uses this device&apos;s camera. Pose detection runs in the browser and each reading is checked against
+                  the care rules for the patient selected above.
                 </p>
               </div>
-              {status ? <Status tone={camera.tone}>{camera.label}</Status> : <Skeleton width="140px" height="22px" />}
             </div>
-            <LiveCamera patientId={simPatient || undefined} available={live ? live.available : undefined} />
-            {live?.observer_error && <p className={styles.errorLine}>Vision model error: {live.observer_error}</p>}
-            {live?.last_error && <p className={styles.errorLine}>Last analysis error: {live.last_error}</p>}
+            <LiveCamera patientId={simPatient || undefined} />
             {state && (
               <dl className={styles.stats}>
-                <div>
-                  <dt>Frames received</dt>
-                  <dd>{status.counters.frames}</dd>
-                </div>
-                <div>
-                  <dt>Clips analysed</dt>
-                  <dd>{status.counters.clips}</dd>
-                </div>
                 <div>
                   <dt>Appliances on</dt>
                   <dd>{Object.keys(state.heat_on).length ? Object.keys(state.heat_on).join(", ") : "None"}</dd>

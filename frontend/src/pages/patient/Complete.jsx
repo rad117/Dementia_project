@@ -36,9 +36,23 @@ export default function Complete() {
 
                 <p>Your recording has been saved for clinical review.</p>
 
-                <Button variant="accent" size="lg" onClick={handleDone}>
-                    Done
-                </Button>
+                <div className="memora-complete-actions">
+                    <Button variant="accent" size="lg" onClick={handleDone}>
+                        Done
+                    </Button>
+
+                    <Button
+                        variant="secondary"
+                        size="lg"
+                        onClick={() =>
+                            navigate("/login/clinical", {
+                                state: { next: `/clinical/assessments/${assessmentId}` },
+                            })
+                        }
+                    >
+                        Doctor: view report
+                    </Button>
+                </div>
             </div>
         </div>
     );

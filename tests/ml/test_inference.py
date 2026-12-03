@@ -204,3 +204,11 @@ def test_predict_fused_model_wraps_transcription_error(tmp_path, monkeypatch):
 
     with pytest.raises(AudioProcessingError):
         predict(_sine_wave_bytes(), task_id="cookie-theft", language="en", model_dir=model_dir)
+
+
+def test_app_language_names_map_to_whisper_codes():
+    from ml.inference.predict import _language_code
+
+    assert _language_code("English") == "en"
+    assert _language_code("Hindi") == "hi"
+    assert _language_code("en") == "en"

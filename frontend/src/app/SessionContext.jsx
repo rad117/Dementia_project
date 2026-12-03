@@ -19,6 +19,7 @@ export function SessionProvider({ children }) {
       clinicalUser,
       loginParticipant: (patient) => {
         setAuthToken(patient.token);
+        setClinicalUser(null); // one token, so one signed-in role at a time
         setParticipant(patient);
       },
       logoutParticipant: () => {
@@ -28,6 +29,7 @@ export function SessionProvider({ children }) {
       },
       loginClinical: (user) => {
         setAuthToken(user.token);
+        setParticipant(null);
         setClinicalUser(user);
       },
       logoutClinical: () => {

@@ -148,16 +148,9 @@ export async function clearMonitoringDemo() {
   return request("/monitoring/demo", { method: "DELETE" });
 }
 
-// ---- Live camera (browser webcam -> backend pose/vision pipeline) ---------
-export async function submitMonitoringFrame(blob, patientId) {
-  const body = new FormData();
-  body.append("frame", blob, "frame.jpg");
-  const query = patientId ? `?patient_id=${encodeURIComponent(patientId)}` : "";
-  return request(`/monitoring/frame${query}`, { method: "POST", body });
-}
-
-export async function getLastObservation() {
-  return request("/monitoring/observation");
+// ---- Live camera (pose detection runs in the browser) ----------------------
+export async function submitMonitoringObservation(observation) {
+  return request("/monitoring/observations", { method: "POST", body: JSON.stringify(observation) });
 }
 
 // ---- Family alert contacts (SMS / WhatsApp via Twilio) --------------------
@@ -198,8 +191,7 @@ export const api = {
   getMonitoringScenarios,
   runMonitoringDemo,
   clearMonitoringDemo,
-  submitMonitoringFrame,
-  getLastObservation,
+  submitMonitoringObservation,
   getGuardianContacts,
   addGuardianContact,
   deleteGuardianContact,

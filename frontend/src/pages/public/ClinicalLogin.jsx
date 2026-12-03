@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useSession } from "../../app/SessionContext.jsx";
 import { loginClinicalUser } from "../../services/index.js";
 import Button from "../../components/common/Button.jsx";
@@ -12,6 +12,7 @@ export default function ClinicalLogin() {
   const [error, setError] = useState(null);
   const { loginClinical } = useSession();
   const navigate = useNavigate();
+  const next = useLocation().state?.next; // set by "Doctor: view report"
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -20,7 +21,7 @@ export default function ClinicalLogin() {
     try {
       const user = await loginClinicalUser({ email, password });
       loginClinical(user);
-      navigate("/clinical");
+      navigate(next ?? "/clinical");
     } catch (err) {
       setError(err.message ?? "Something went wrong. Please try again.");
     } finally {
