@@ -86,7 +86,6 @@ def preload(model_dir: Path = DEFAULT_MODEL_DIR) -> None:
         from ml.asr.transcribe import DEFAULT_WHISPER_MODEL
         from ml.asr.transcribe import _get_model as _get_whisper_model
 
-        print(f"ASR model: {os.environ.get('WHISPER_MODEL', DEFAULT_WHISPER_MODEL)}", flush=True)
         _get_whisper_model(os.environ.get("WHISPER_MODEL", DEFAULT_WHISPER_MODEL))
 
 
